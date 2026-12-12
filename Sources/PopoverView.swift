@@ -132,8 +132,8 @@ struct PopoverView: View {
 
     private var settings: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Toggle("Show in notch", isOn: $state.showInNotch)
-            Toggle("Open at login", isOn: Binding(
+            settingRow("Show in notch", isOn: $state.showInNotch)
+            settingRow("Open at login", isOn: Binding(
                 get: { launchAtLogin },
                 set: { on in
                     do {
@@ -159,6 +159,15 @@ struct PopoverView: View {
         }
         .toggleStyle(.switch)
         .controlSize(.small)
+    }
+
+    /// A label on the left and its switch lined up on the right edge.
+    private func settingRow(_ title: String, isOn: Binding<Bool>) -> some View {
+        HStack {
+            Text(title)
+            Spacer()
+            Toggle(title, isOn: isOn).labelsHidden()
+        }
     }
 
     private var footer: some View {

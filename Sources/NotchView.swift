@@ -16,11 +16,13 @@ enum Palette {
     }
 }
 
-/// The black shape that grows out of the notch: flat top, small outward flares at the top
-/// corners (like the real notch), rounded bottom corners.
+/// The black shape that grows out of the left side of the notch: flat top, a small outward
+/// flare at the top-left corner (like the real notch) and a rounded bottom-left corner.
+/// With `closedRight` it also rounds the right side, for Macs without a notch.
 struct NotchShape: Shape {
     var flare: CGFloat = 6
     var bottomRadius: CGFloat = 11
+    var closedRight = false
 
     func path(in rect: CGRect) -> Path {
         let w = rect.width, h = rect.height, f = flare, r = bottomRadius
@@ -29,10 +31,16 @@ struct NotchShape: Shape {
         p.addQuadCurve(to: CGPoint(x: f, y: f), control: CGPoint(x: f, y: 0))
         p.addLine(to: CGPoint(x: f, y: h - r))
         p.addQuadCurve(to: CGPoint(x: f + r, y: h), control: CGPoint(x: f, y: h))
-        p.addLine(to: CGPoint(x: w - f - r, y: h))
-        p.addQuadCurve(to: CGPoint(x: w - f, y: h - r), control: CGPoint(x: w - f, y: h))
-        p.addLine(to: CGPoint(x: w - f, y: f))
-        p.addQuadCurve(to: CGPoint(x: w, y: 0), control: CGPoint(x: w - f, y: 0))
+        if closedRight {
+            p.addLine(to: CGPoint(x: w - f - r, y: h))
+            p.addQuadCurve(to: CGPoint(x: w - f, y: h - r), control: CGPoint(x: w - f, y: h))
+            p.addLine(to: CGPoint(x: w - f, y: f))
+            p.addQuadCurve(to: CGPoint(x: w, y: 0), control: CGPoint(x: w - f, y: 0))
+        } else {
+            // The right part sits under the notch itself, which is black too.
+            p.addLine(to: CGPoint(x: w, y: h))
+            p.addLine(to: CGPoint(x: w, y: 0))
+        }
         p.closeSubpath()
         return p
     }
@@ -57,17 +65,14 @@ struct LevelBars: View {
 
 struct NotchView: View {
     @ObservedObject var meter: AudioMeter
-    let notchWidth: CGFloat
     let earWidth: CGFloat
+    let hasNotch: Bool
 
     var body: some View {
-        ZStack {
-            NotchShape().fill(Color.black)
-            HStack(spacing: 0) {
+        ZStack(alignment: .leading) {
+            NotchShape(closedRight: !hasNotch).fill(Color.black)
+            HStack(spacing: 9) {
                 LevelBars(db: meter.level)
-                    .frame(width: earWidth, alignment: .center)
-                    .padding(.leading, 4)
-                Spacer(minLength: notchWidth)
                 HStack(alignment: .firstTextBaseline, spacing: 2) {
                     Text("\(Int(meter.level.rounded()))")
                         .font(.system(size: 14, weight: .semibold, design: .rounded))
@@ -80,9 +85,9 @@ struct NotchView: View {
                         .font(.system(size: 10, weight: .medium, design: .rounded))
                         .foregroundStyle(.white.opacity(0.55))
                 }
-                .frame(width: earWidth, alignment: .center)
-                .padding(.trailing, 4)
             }
+            .frame(width: earWidth, alignment: .center)
+            .padding(.leading, 4)
             .padding(.bottom, 1)
         }
     }
@@ -98,7 +103,9 @@ final class NotchPanel: NSPanel {
 final class NotchController {
     private let meter: AudioMeter
     private var panel: NotchPanel?
-    private let earWidth: CGFloat = 62
+    /// Everything sits to the left of the notch. The right side stays clear because macOS
+    /// puts its orange microphone indicator right next to the notch.
+    private let earWidth: CGFloat = 92
     private var cancellables = Set<AnyCancellable>()
 
     init(meter: AudioMeter) {
@@ -137,10 +144,17 @@ final class NotchController {
             notchWidth = 10
         }
 
-        let width = notchWidth + earWidth * 2
-        let frame = NSRect(x: screen.frame.midX - width / 2,
-                           y: screen.frame.maxY - height,
+        let frame: NSRect
+        if hasNotch {
+            // From the left ear to the middle of the notch.
+            let width = earWidth + notchWidth / 2
+            frame = NSRect(x: screen.frame.midX - width, y: screen.frame.maxY - height,
                            width: width, height: height)
+        } else {
+            let width = earWidth + 12
+            frame = NSRect(x: screen.frame.midX - width / 2, y: screen.frame.maxY - height,
+                           width: width, height: height)
+        }
 
         let panel = NotchPanel(contentRect: frame,
                                styleMask: [.borderless, .nonactivatingPanel],
@@ -151,7 +165,7 @@ final class NotchController {
         panel.ignoresMouseEvents = true
         panel.level = NSWindow.Level(rawValue: NSWindow.Level.mainMenu.rawValue + 3)
         panel.collectionBehavior = [.canJoinAllSpaces, .stationary, .fullScreenAuxiliary, .ignoresCycle]
-        panel.contentView = NSHostingView(rootView: NotchView(meter: meter, notchWidth: notchWidth, earWidth: earWidth))
+        panel.contentView = NSHostingView(rootView: NotchView(meter: meter, earWidth: earWidth, hasNotch: hasNotch))
         panel.setFrame(frame, display: true)
         panel.orderFrontRegardless()
         self.panel = panel

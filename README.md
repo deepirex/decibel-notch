@@ -6,7 +6,7 @@ A small Mac app that shows how loud your surroundings are, right beside the notc
 
 ## What you see
 
-**Beside the notch**, five level bars sit on the left and the live reading on the right, for example `42 dB`. The bars stay green below 80 dB, turn amber from 80 to 90 dB and red above 90 dB. These are the same levels the Apple Watch uses for its noise warnings.
+**Beside the notch**, five level bars and the live reading, for example `42 dB`, sit just to its left. The bars stay green below 80 dB, turn amber from 80 to 90 dB and red above 90 dB. These are the same levels the Apple Watch uses for its noise warnings.
 
 **In the menu bar**, clicking the waveform icon opens a panel with:
 
@@ -63,7 +63,7 @@ Sound is measured on your Mac and immediately discarded. Nothing is recorded, sa
 ## Good to know
 
 - While Decibel is listening, macOS shows its orange microphone indicator in the menu bar. Pause turns the microphone off, and the indicator goes away.
-- The notch display takes about 60 points of menu bar on each side of the notch. If you have many menu bar icons, one near the notch may be hidden behind it.
+- The notch display takes about 90 points of menu bar to the left of the notch. The right side stays clear, because macOS shows its microphone indicator there. In an app with many menus, the last one may sit behind the display.
 - Readings are estimates from a laptop microphone. Decibel is not a certified sound level meter, so please don't rely on it for workplace safety or medical decisions.
 
 ## Licence
