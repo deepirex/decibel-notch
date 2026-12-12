@@ -1,0 +1,71 @@
+# Decibel
+
+A small Mac app that shows how loud your surroundings are, right beside the notch. It works much like the Noise app on Apple Watch, with the reading always in view.
+
+![Decibel showing the sound level beside the MacBook notch](docs/notch.png)
+
+## What you see
+
+**Beside the notch**, five level bars sit on the left and the live reading on the right, for example `42 dB`. The bars stay green below 80 dB, turn amber from 80 to 90 dB and red above 90 dB. These are the same levels the Apple Watch uses for its noise warnings.
+
+**In the menu bar**, clicking the waveform icon opens a panel with:
+
+- a large live reading and a plain label: Quiet, OK, Loud or Very loud
+- a chart of the last five minutes, with a dotted line at 80 dB
+- today's average and today's peak
+- settings for showing the notch display, opening at login, and calibration
+- Pause, which turns the microphone off, and Quit
+
+On a Mac without a notch, the display appears as a small tab at the top centre of the screen.
+
+## Install
+
+You need an Apple silicon Mac with macOS 14 or later, and Xcode or the Xcode Command Line Tools (`xcode-select --install`).
+
+```bash
+git clone <this-repo-url>
+cd decibel-notch
+./build.sh --install
+open ~/Applications/Decibel.app
+```
+
+`build.sh` compiles the app, signs it for local use and copies it to `~/Applications`. Run `./build.sh` without `--install` to build into `build/` only.
+
+The first time Decibel opens, macOS asks for microphone access. After a rebuild, macOS may ask again, because each build has a new signature.
+
+## How it measures
+
+1. The microphone delivers sound as a steady stream of samples, tens of thousands per second.
+2. Each sample passes through an A-weighting filter (IEC 61672). This turns down low sounds such as fan, fridge and air-conditioner hum, the way human hearing does. The Apple Watch reports A-weighted levels too, which is why its readings are labelled dBA.
+3. About twelve times a second, the app takes the RMS (the average strength) of the latest samples and converts it to decibels.
+4. A fixed offset turns the microphone's scale into everyday sound levels: around 30 to 40 dB for a quiet room and around 60 dB for conversation.
+5. Readings are averaged over about one second, the "Slow" setting on sound level meters, so short sounds such as a cough nudge the number without making it jump.
+
+The filter matches the A-weighting standard within 0.7 dB from 31 Hz to 8 kHz.
+
+## Calibration
+
+The offset was tuned on a 16-inch MacBook Pro against an Apple Watch Series 8. Microphones differ between Mac models, so your Mac may read a few dB high or low.
+
+To match your Watch:
+
+1. Open the Noise app on your Watch and place it next to your Mac.
+2. In a room with steady sound, compare the two readings for about 30 seconds.
+3. Open Decibel's menu bar panel and use the Calibration buttons until the numbers match.
+4. Check again with louder steady sound, such as music at a normal volume. If the two now differ, choose a value between the two settings.
+
+A difference of 2 to 3 dB between any two meters is normal, partly because of where each microphone sits.
+
+## Privacy
+
+Sound is measured on your Mac and immediately discarded. Nothing is recorded, saved to disk or sent anywhere, and the app makes no network connections. Only the numbers for the last ten minutes are kept in memory for the chart.
+
+## Good to know
+
+- While Decibel is listening, macOS shows its orange microphone indicator in the menu bar. Pause turns the microphone off, and the indicator goes away.
+- The notch display takes about 60 points of menu bar on each side of the notch. If you have many menu bar icons, one near the notch may be hidden behind it.
+- Readings are estimates from a laptop microphone. Decibel is not a certified sound level meter, so please don't rely on it for workplace safety or medical decisions.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).

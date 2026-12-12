@@ -33,8 +33,10 @@ final class AudioMeter: ObservableObject {
         didSet { UserDefaults.standard.set(calibration, forKey: "calibration") }
     }
 
-    /// Maps the MacBook mic's dBFS to an everyday dB scale.
-    private let baseOffset: Double = 100
+    /// Maps the mic's A-weighted dBFS to an everyday dBA scale. Tuned against an
+    /// Apple Watch Series 8 on a 16-inch MacBook Pro; other Macs may need the
+    /// Calibration setting.
+    private let baseOffset: Double = 110
 
     private let engine = AVAudioEngine()
     /// Smoothed sound energy (not dB).
