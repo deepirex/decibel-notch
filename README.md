@@ -20,18 +20,36 @@ On a Mac without a notch, the display appears as a small tab at the top centre o
 
 ## Install
 
-You need an Apple silicon Mac with macOS 14 or later, and Xcode or the Xcode Command Line Tools (`xcode-select --install`).
+Decibel needs macOS 14 or later. It runs on Apple silicon and Intel Macs. On a Mac without a notch, the reading sits in a small tab at the top centre of the screen.
+
+### Download the app
+
+1. Download **Decibel.zip** from the [latest release](https://github.com/deepirex/decibel-notch/releases/latest) and double-click it to unzip.
+2. Drag **Decibel** into your Applications folder.
+3. Open Decibel. macOS will say it can't check the app for malicious software, because Decibel isn't notarized by Apple. Click **Done**.
+4. Open **System Settings → Privacy & Security**, scroll down to the message about Decibel, and click **Open Anyway**. Enter your Mac password if asked.
+5. Decibel opens and asks for the microphone. Click **Allow**.
+
+You only do steps 3 and 4 once. Notarization needs a paid Apple developer account, so this project skips it for now. If you'd rather not approve an app this way, building it yourself works just as well, and the full source is here to read.
+
+### Or build it on your Mac
+
+An app you build yourself opens without the warning. You need Apple's Command Line Tools (`xcode-select --install`). Then run:
 
 ```bash
-git clone <this-repo-url>
+curl -fsSL https://raw.githubusercontent.com/deepirex/decibel-notch/main/install.sh | bash
+```
+
+This downloads the source, builds it, installs it to `~/Applications` and opens it. If you'd rather do it by hand:
+
+```bash
+git clone https://github.com/deepirex/decibel-notch.git
 cd decibel-notch
 ./build.sh --install
 open ~/Applications/Decibel.app
 ```
 
-`build.sh` compiles the app, signs it for local use and copies it to `~/Applications`. Run `./build.sh` without `--install` to build into `build/` only.
-
-The first time Decibel opens, macOS asks for microphone access. After a rebuild, macOS may ask again, because each build has a new signature.
+Each new build has a new signature, so macOS may ask for microphone access again after an update.
 
 ## How it measures
 
