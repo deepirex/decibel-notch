@@ -2,7 +2,15 @@
 
 A small Mac app that shows how loud your surroundings are, right beside the notch. It works much like the Noise app on Apple Watch, with the reading always in view.
 
+**[Download Decibel](https://github.com/deepirex/decibel-notch/releases/latest)** for macOS 14 or later. It's free, and the [install steps](#install) take about a minute.
+
 ![Decibel showing the sound level beside the MacBook notch](docs/notch.png)
+
+## See it in use
+
+[![Watch the 35-second video: Decibel for parents, students, remote workers, teachers, musicians and creators](docs/promo-poster.jpg)](docs/promo.mp4)
+
+A 35-second look at Decibel in a nursery, a library, a café, a classroom, a drum room and a podcast studio. Click the picture to play it.
 
 ## What you see
 
@@ -20,7 +28,7 @@ On a Mac without a notch, the display appears as a small tab at the top centre o
 
 ## Install
 
-Decibel needs macOS 14 or later. It runs on Apple silicon and Intel Macs. On a Mac without a notch, the reading sits in a small tab at the top centre of the screen.
+Decibel needs macOS 14 or later. It runs on Apple silicon and Intel Macs.
 
 ### Download the app
 
