@@ -8,9 +8,9 @@ A small Mac app that shows how loud your surroundings are, right beside the notc
 
 ## See it in use
 
-[![Watch the 35-second video: Decibel for parents, students, remote workers, teachers, musicians and creators](docs/promo-poster.jpg)](docs/promo.mp4)
+[![Watch the 35-second video: Decibel for parents, students, remote workers, teachers, musicians and creators](docs/promo-poster.jpg)](https://github.com/deepirex/decibel-notch/raw/main/docs/promo.mp4)
 
-A 35-second look at Decibel in a nursery, a library, a café, a classroom, a drum room and a podcast studio. Click the picture to play it.
+A 35-second look at Decibel in a nursery, a library, a café, a classroom, a drum room and a podcast studio. Click the picture to download the video and watch it.
 
 ## What you see
 
