@@ -2,20 +2,6 @@ import AppKit
 import Combine
 import SwiftUI
 
-enum Palette {
-    static let ok = Color(red: 0.36, green: 0.86, blue: 0.52)
-    static let loud = Color(red: 1.0, green: 0.74, blue: 0.24)
-    static let veryLoud = Color(red: 1.0, green: 0.36, blue: 0.32)
-
-    static func color(for db: Double) -> Color {
-        switch Loudness(db) {
-        case .quiet, .moderate: return ok
-        case .loud: return loud
-        case .veryLoud: return veryLoud
-        }
-    }
-}
-
 /// The black shape that grows out of the left side of the notch: flat top, a small outward
 /// flare at the top-left corner (like the real notch) and a rounded bottom-left corner.
 /// With `closedRight` it also rounds the right side, for Macs without a notch.

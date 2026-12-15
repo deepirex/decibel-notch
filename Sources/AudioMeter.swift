@@ -27,6 +27,8 @@ final class AudioMeter: ObservableObject {
     @Published private(set) var history: [Sample] = []
     @Published private(set) var todayPeak: Double = 0
     @Published private(set) var todayAverage: Double = 0
+    /// One average per minute, last hour. The widget draws its chart from this.
+    private(set) var lastHour: [WidgetSnapshot.Minute] = []
 
     /// User calibration, added on top of the base offset.
     @Published var calibration: Double {
@@ -46,6 +48,9 @@ final class AudioMeter: ObservableObject {
     private var secondEnergy: Double = 0
     private var secondCount = 0
     private var secondStart = Date()
+    private var minuteEnergy: Double = 0
+    private var minuteCount = 0
+    private var minuteStart = Date()
     private var todayEnergy: Double = 0
     private var todayCount = 0
     private var today = Calendar.current.startOfDay(for: Date())
@@ -82,6 +87,8 @@ final class AudioMeter: ObservableObject {
         engine.inputNode.removeTap(onBus: 0)
         engine.stop()
         isRunning = false
+        minuteEnergy = 0
+        minuteCount = 0
         smoothed = 0
         level = 0
     }
@@ -113,11 +120,21 @@ final class AudioMeter: ObservableObject {
         do {
             engine.prepare()
             try engine.start()
+            minuteStart = Date()
             isRunning = true
         } catch {
             input.removeTap(onBus: 0)
             isRunning = false
         }
+    }
+
+    /// The average level over the last few seconds, from the per-second history.
+    /// Averages sound energy, not dB numbers, like a sound level meter.
+    func recentAverage(seconds: Int) -> Double {
+        let recent = history.suffix(seconds)
+        guard !recent.isEmpty else { return level }
+        let energy = recent.reduce(0) { $0 + pow(10, $1.db / 10) } / Double(recent.count)
+        return 10 * log10(energy)
     }
 
     private func ingest(dbfs: Double, seconds: Double) {
@@ -145,6 +162,16 @@ final class AudioMeter: ObservableObject {
         history.append(Sample(date: now, db: secondDb))
         if history.count > 600 { history.removeFirst(history.count - 600) }
 
+        minuteEnergy += pow(10, secondDb / 10)
+        minuteCount += 1
+        if now.timeIntervalSince(minuteStart) >= 60 {
+            lastHour.append(.init(date: now, db: 10 * log10(minuteEnergy / Double(minuteCount))))
+            lastHour.removeAll { now.timeIntervalSince($0.date) > 3600 }
+            minuteEnergy = 0
+            minuteCount = 0
+            minuteStart = now
+        }
+
         let day = Calendar.current.startOfDay(for: now)
         if day != today {
             today = day
@@ -156,37 +183,5 @@ final class AudioMeter: ObservableObject {
         todayCount += 1
         todayAverage = 10 * log10(todayEnergy / Double(todayCount))
         todayPeak = max(todayPeak, secondDb)
-    }
-}
-
-/// How loud a level is, using the Apple Watch's 80 dB line as the first warning.
-enum Loudness {
-    case quiet, moderate, loud, veryLoud
-
-    init(_ db: Double) {
-        switch db {
-        case ..<50: self = .quiet
-        case ..<80: self = .moderate
-        case ..<90: self = .loud
-        default: self = .veryLoud
-        }
-    }
-
-    var title: String {
-        switch self {
-        case .quiet: return "Quiet"
-        case .moderate: return "OK"
-        case .loud: return "Loud"
-        case .veryLoud: return "Very loud"
-        }
-    }
-
-    var detail: String {
-        switch self {
-        case .quiet: return "Like a library or a quiet room."
-        case .moderate: return "Everyday sound. Safe for long stretches."
-        case .loud: return "Above 80 dB. Long exposure can harm hearing."
-        case .veryLoud: return "Above 90 dB. Limit time at this level."
-        }
     }
 }

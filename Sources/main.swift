@@ -8,6 +8,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusItem: NSStatusItem!
     private let popover = NSPopover()
     private var notch: NotchController!
+    private var widget: WidgetBridge!
     private var cancellables = Set<AnyCancellable>()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -35,6 +36,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             .sink { [weak self] show, running in self?.notch.setVisible(show && running) }
             .store(in: &cancellables)
 
+        widget = WidgetBridge(meter: meter)
         meter.start()
     }
 

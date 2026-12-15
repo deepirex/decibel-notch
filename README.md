@@ -26,6 +26,12 @@ A 35-second look at Decibel in a nursery, a library, a café, a classroom, a dru
 
 On a Mac without a notch, the display appears as a small tab at the top centre of the screen.
 
+**On your desktop**, a widget in three sizes shows the reading, the last hour as one bar per minute, and today's average and peak. The glow and the bars take the colour of the current zone. To add it, right-click the desktop, choose **Edit Widgets…** and search for Decibel.
+
+![The Decibel widget in small, medium and large sizes](docs/widget.png)
+
+The widget updates every 5 seconds, which is as often as macOS redraws a widget at its app's request. It shows the average of those 5 seconds, so it can differ by a few dB from the notch, which updates many times a second. If you pause Decibel the widget shows Off, and if the app isn't running it says Not updating.
+
 ## Install
 
 Decibel needs macOS 14 or later. It runs on Apple silicon and Intel Macs.
@@ -84,7 +90,9 @@ A difference of 2 to 3 dB between any two meters is normal, partly because of wh
 
 ## Privacy
 
-Sound is measured on your Mac and immediately discarded. Nothing is recorded, saved to disk or sent anywhere, and the app makes no network connections. Only the numbers for the last ten minutes are kept in memory for the chart.
+Sound is measured on your Mac and immediately discarded. No audio is ever recorded, saved or sent anywhere, and the app makes no network connections. The panel's chart keeps the numbers for the last ten minutes in memory.
+
+For the widget, Decibel saves one small file of numbers, `~/Library/Application Support/Decibel/widget.json`: the current level, today's average and peak, and one average per minute for the last hour. The widget runs in Apple's sandbox and can read only that file.
 
 ## Good to know
 
